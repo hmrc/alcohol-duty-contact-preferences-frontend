@@ -16,16 +16,21 @@
 
 package models.audit
 
-import enumeratum._
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 
-sealed trait Actions extends EnumEntry
+enum Actions:
+  case ChangeToPost, ChangeToEmail, AmendEmailAddress, Unknown
 
-object Actions extends Enum[Actions] {
-  val values: IndexedSeq[Actions] = findValues
+object Actions {
+  given Format[Actions] = new Format[Actions] {
+    def reads(json: JsValue): JsResult[Actions] = json match {
+      case JsString("ChangeToPost")      => JsSuccess(ChangeToPost)
+      case JsString("ChangeToEmail")     => JsSuccess(ChangeToEmail)
+      case JsString("AmendEmailAddress") => JsSuccess(AmendEmailAddress)
+      case JsString("Unknown")           => JsSuccess(Unknown)
+      case _                             => JsError("Invalid Actions")
+    }
 
-  // In journey actions (submissions)
-  case object ChangeToPost extends Actions
-  case object ChangeToEmail extends Actions
-  case object AmendEmailAddress extends Actions
-  case object Unknown extends Actions
+    def writes(actions: Actions): JsValue = JsString(actions.toString)
+  }
 }

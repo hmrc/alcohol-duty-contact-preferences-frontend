@@ -16,13 +16,19 @@
 
 package models.audit
 
-import enumeratum._
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 
-sealed trait ContactPreference extends EnumEntry
+enum ContactPreference:
+  case Post, Email
 
-object ContactPreference extends Enum[ContactPreference] {
-  val values = findValues
+object ContactPreference {
+  given Format[ContactPreference] = new Format[ContactPreference] {
+    def reads(json: JsValue): JsResult[ContactPreference] = json match {
+      case JsString("Post")  => JsSuccess(Post)
+      case JsString("Email") => JsSuccess(Email)
+      case _                 => JsError("Invalid Actions")
+    }
 
-  case object Post extends ContactPreference
-  case object Email extends ContactPreference
+    def writes(contactPreference: ContactPreference): JsValue = JsString(contactPreference.toString)
+  }
 }
