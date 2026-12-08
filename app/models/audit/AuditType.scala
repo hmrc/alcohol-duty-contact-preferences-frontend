@@ -16,13 +16,19 @@
 
 package models.audit
 
-import enumeratum._
+import play.api.libs.json.{Format, JsError, JsResult, JsString, JsSuccess, JsValue}
 
-sealed trait AuditType extends EnumEntry
+enum AuditType:
+  case EmailContactPreferenceStart, EmailContactPreferenceOutcome
 
-object AuditType extends Enum[AuditType] {
-  val values = findValues
+object AuditType {
+  given Format[AuditType] = new Format[AuditType] {
+    def reads(json: JsValue): JsResult[AuditType] = json match {
+      case JsString("EmailContactPreferenceStart")   => JsSuccess(EmailContactPreferenceStart)
+      case JsString("EmailContactPreferenceOutcome") => JsSuccess(EmailContactPreferenceOutcome)
+      case _                                         => JsError("Invalid AuditType")
+    }
 
-  case object EmailContactPreferenceStart extends AuditType
-  case object EmailContactPreferenceOutcome extends AuditType
+    def writes(auditType: AuditType): JsValue = JsString(auditType.toString)
+  }
 }
