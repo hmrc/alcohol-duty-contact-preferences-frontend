@@ -8,6 +8,7 @@ lazy val appName: String = "alcohol-duty-contact-preferences-frontend"
 ThisBuild / majorVersion := 0
 ThisBuild / scalaVersion := "3.3.7"
 ThisBuild / scalacOptions += "-Wconf:msg=Flag.*repeatedly:s"
+ThisBuild / dependencyOverrides ++= AppDependencies.overrides
 
 lazy val microservice = (project in file("."))
   .enablePlugins(PlayScala, SbtDistributablesPlugin)
